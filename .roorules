@@ -1,0 +1,6 @@
+
+## 🗺️ Skill: ProjectMap
+Before answering architecture questions, read `llm-code-graph.md` for god nodes and structural context. This ensures high-level awareness before searching raw files.
+
+# Reflections Protocol
+Strictly follow the reflection cycle in `llm-agent-rules.md`. Persist lessons to `llm-agent-project-learnings.md`.

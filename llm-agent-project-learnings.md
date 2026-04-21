@@ -1,0 +1,10 @@
+# LLM_AGENT_PROJECT_LEARNINGS
+> LLM AGENT MEMORY: READ BEFORE STARTING TASKS. UPDATE ON FAILURES.
+
+- [LOGIC: 2026-04-16] Fixed invalid_null_aware_operator warning in evaluator_agent.dart by removing unnecessary null-aware operator on non-nullable apiKey field. The analyzer correctly identified that apiKey is non-nullable (String, not String?), so _config?.apiKey?.isNotEmpty should be _config?.apiKey.isNotEmpty. The second ?. was unnecessary because if _config is null, the expression short-circuits to null, making the second ?. unreachable. This is a Dart analyzer warning about redundant null-aware operators.
+- [LINT] Fixed use_build_context_synchronously and deprecated_member_use (withOpacity) in home_screen.dart
+- [LINT: 2026-04-20] Removed deprecated 'encryptedSharedPreferences' parameter from FlutterSecureStorage constructor in llm_config_service.dart. The flutter_secure_storage package (v10.0.0+) has deprecated this in favor of automatic migration to newer encryption methods on Android.
+- [UX] Ensure TextEditingController state updates are mirrored to UI synchronously via setState during onChanged, rather than relying on debounced saves, and perform immediate save in dispose() to prevent data loss on premature screen exit.
+- [STATEMANAGEMENT] Never allow consumer screens (like HomeScreen) to blindly save their stale cached configuration back to persistent storage; this overwrites edits made in dedicated settings screens and deletes sensitive data like API keys.
+- [LINT: 2026-04-20] Fixed various analysis issues including syntax errors in HomeScreen's widget tree (extra closing parentheses), misuse of async BuildContext (guarded with null checks instead of mounted checks), and redundant null assertions in FeedbackService where the analyzer had already inferred non-nullability.
+- [LLM: 2026-04-20] Fixed Ollama endpoint from `/chat/completions` to `/api/chat`. The LLM service was incorrectly using OpenAI‑compatible endpoint for Ollama, causing 404 errors. Updated `_chatEndpoint()` to provider‑specific paths and corrected documentation (README.md, PROJECT_GUIDE.md).
