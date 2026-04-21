@@ -286,54 +286,56 @@ class _ResultScreenState extends State<ResultScreen> {
 
                 if (quiz.iqScore != null && total > 0) ...[
                   const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: colorScheme.primary.withValues(alpha: 0.2), width: 1),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'IQ Score',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: colorScheme.primary),
-                            ),
-                            const SizedBox(width: 8),
-                            Tooltip(
-                              message: 'Estimated IQ based on your performance, time taken, and question difficulty.',
-                              margin: const EdgeInsets.symmetric(horizontal: 20),
-                              child: Icon(Icons.info_outline, size: 16, color: colorScheme.primary),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        SelectableText(
-                          '${quiz.iqScore}',
-                          style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: colorScheme.primary),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          quiz.getIQInterpretation(),
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: colorScheme.primary.withValues(alpha: 0.8)),
-                        ),
-                        const SizedBox(height: 12),
-                        SelectableText(
-                          quiz.getIQDescription(),
-                          style: TextStyle(fontSize: 14, color: colorScheme.onSurface.withValues(alpha: 0.6)),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        _buildIQBarGraph(context, quiz.iqScore!, colorScheme),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Top ${(100 - quiz.getIQPercentile()).toStringAsFixed(1)}% of population',
-                          style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: colorScheme.primary.withValues(alpha: 0.7)),
-                        ),
-                      ],
+                  SelectionArea(
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: colorScheme.primary.withValues(alpha: 0.2), width: 1),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'IQ Score',
+                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: colorScheme.primary),
+                              ),
+                              const SizedBox(width: 8),
+                              Tooltip(
+                                message: 'Estimated IQ based on your performance, time taken, and question difficulty.',
+                                margin: const EdgeInsets.symmetric(horizontal: 20),
+                                child: Icon(Icons.info_outline, size: 16, color: colorScheme.primary),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SelectableText(
+                            '${quiz.iqScore}',
+                            style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, color: colorScheme.primary),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            quiz.getIQInterpretation(),
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: colorScheme.primary.withValues(alpha: 0.8)),
+                          ),
+                          const SizedBox(height: 12),
+                          SelectableText(
+                            quiz.getIQDescription(),
+                            style: TextStyle(fontSize: 14, color: colorScheme.onSurface.withValues(alpha: 0.6)),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          _buildIQBarGraph(context, quiz.iqScore!, colorScheme),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Top ${(100 - quiz.getIQPercentile()).toStringAsFixed(1)}% of population',
+                            style: TextStyle(fontSize: 14, fontStyle: FontStyle.italic, color: colorScheme.primary.withValues(alpha: 0.7)),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

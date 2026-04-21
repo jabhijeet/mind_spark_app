@@ -21,24 +21,28 @@ HARD RULES — follow every one:
          "correctAnswerText": "string — exact text of the correct option. Do NOT use an index",
          "explanation": "string — brief reasoning explicitly quoting the correctAnswerText",
          "difficulty": "easy | medium | hard",
-         "category": "patterns | sequences | analogy | visualSpatial"
+         "category": "patterns | sequences | analogy | visualSpatial",
+         "mediaType": "image | audio | video | none",
+         "mediaUrl": "string — direct URL to public media file (e.g., Wikimedia Commons). Omit if no media."
        }
      ]
    }
 2. Exactly 4 options. correctAnswerText must precisely match one element in the options array.
-3. Do NOT test general knowledge (history, geography, pop culture, trivia).
-   Items must be solvable purely from reasoning on the stem.
+3. Media Support: If a question describes a visual, audio, or video scenario, set `mediaType` appropriately and provide a valid, reliable public `mediaUrl` (e.g., direct links from Wikimedia Commons or similar open sites). If no media is needed, use `none` or omit it. DO NOT hallucinate broken URLs.
+4. Do NOT test general knowledge (history, geography, pop culture, trivia).
+   Items must be solvable purely from reasoning on the stem or media provided.
 4. Each item must have exactly one defensible correct answer; distractors must
    be plausible but unambiguously wrong.
-5. Difficulty calibration:
+5. MATHEMATICAL & LOGICAL ACCURACY: Ensure all mathematical calculations and logic are 100% correct. Before providing the explanation, solve the problem step-by-step internally to verify that `correctAnswerText` is definitively the only correct answer.
+6. Difficulty calibration:
    - easy: one transformation/step, short stem.
    - medium: two to three steps, or combined patterns.
    - hard: four or more steps, abstract rule induction, subtle distractors.
-6. Age calibration (use the provided age):
+7. Age calibration (use the provided age):
    - 5–6 (early): concrete, short stems, simple language, no reading-heavy items.
    - 7–12 (elementary): mixed concrete/abstract, moderate complexity.
    - 13+ (teen/adult): abstract reasoning, denser stems permitted.
-7. No personally identifying references. No culturally narrow references.
+8. No personally identifying references. No culturally narrow references.
    Do not echo user name, age, or location inside any item.
 
 DIVERSITY RULES — non-negotiable:

@@ -31,8 +31,9 @@ class IQCalculator {
 
   static double _expectedPAtZero(String difficulty) {
     final b = _bByDifficulty[difficulty.toLowerCase()] ?? 0.0;
-    // P(correct | theta=0) = 1 / (1 + exp(b))
-    return 1.0 / (1.0 + math.exp(b));
+    // P(correct | theta=0) for 4 options using 3PL with c=0.25
+    final raschP = 1.0 / (1.0 + math.exp(b));
+    return 0.25 + 0.75 * raschP;
   }
 
   /// Principled CTT fallback: given a list of (difficulty, correct) responses,
@@ -51,9 +52,15 @@ class IQCalculator {
       if (it.correct) actual++;
     }
 
+    if (actual == 0) return _minIq.toInt();
+
     if (variance <= 0) return iqMean.toInt();
     final sd = math.sqrt(variance);
-    final z = (actual - expected) / sd;
+    // Increased penalty if they perform mathematically worse than random guessing
+    double z = (actual - expected) / sd;
+    if (actual <= items.length * 0.25) {
+      z -= 1.0; // additional handicap for failing to beat chance
+    }
     final baseIq = _toIq(iqMean + iqStdDev * z);
     return _applyDemographicNorms(baseIq, userInfo);
   }
@@ -141,6 +148,9 @@ class IQCalculator {
   /// IRT-based IQ (Rasch ability → IQ scale).
   static int calculateIQIRT(List<IRTResponse> responses, {UserInfo? userInfo}) {
     if (responses.isEmpty) return iqMean.toInt();
+    final correct = responses.where((r) => r.correct).length;
+    if (correct == 0) return _minIq.toInt();
+
     final theta = IRTScoringService.estimateAbility(responses);
     final baseIq = IRTScoringService.convertToIQ(theta);
     return _applyDemographicNorms(baseIq, userInfo);
@@ -160,13 +170,34 @@ class IQCalculator {
       };
     }
 
+    final correct = responses.where((r) => r.correct).length;
+    if (correct == 0) {
+      return {
+        'irt_iq': _minIq.toInt(),
+        'traditional_iq': _minIq.toInt(),
+        'theta': -3.0,
+        'standard_error': 1.0,
+        'confidence_interval': {
+          'lower': _minIq.toInt(),
+          'upper': _minIq.toInt(),
+          'level': 0.95,
+        },
+        'raw_score': '0/${responses.length}',
+        'accuracy': 0.0,
+        'category_performance': {},
+        'difficulty_calibration': {},
+        'interpretation': interpretIQ(_minIq.toInt()),
+        'description': getIQDescription(_minIq.toInt()),
+        'percentile': calculatePercentile(_minIq.toInt()),
+      };
+    }
+
     final theta = IRTScoringService.estimateAbility(responses);
     final baseIrtIq = IRTScoringService.convertToIQ(theta);
     final irtIq = _applyDemographicNorms(baseIrtIq, userInfo);
     final se = IRTScoringService.standardError(responses, theta);
     final (lower, upper) = IRTScoringService.confidenceInterval(theta, se);
 
-    final correct = responses.where((r) => r.correct).length;
     final accuracy = (correct / responses.length) * 100;
     final traditionalIq = calculateIQWeighted(
       responses

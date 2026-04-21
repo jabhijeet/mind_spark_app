@@ -107,6 +107,13 @@ class FeedbackService {
       // In a real app, you would load and play the actual audio files
       // Try to play from assets (if they exist)
       try {
+        // Fast check if asset exists to prevent noisy platform errors
+        try {
+          await rootBundle.load(assetPath);
+        } catch (_) {
+          // Silent fail if asset not found
+          return;
+        }
         await _audioPlayer.play(AssetSource(assetPath));
       } catch (e) {
         // Fallback to system sounds or silent

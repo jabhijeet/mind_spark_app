@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/quiz_provider.dart';
+import '../widgets/media_display_widget.dart';
 
 enum FilterType { all, correct, wrong, unanswered }
 
@@ -111,8 +112,9 @@ class _AnswerReviewScreenState extends State<AnswerReviewScreen> {
 
           // Questions list
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
+            child: SelectionArea(
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
               itemCount: filteredQuestions.length,
               itemBuilder: (context, index) {
                 final question = filteredQuestions[index];
@@ -210,6 +212,8 @@ class _AnswerReviewScreenState extends State<AnswerReviewScreen> {
                           ],
                         ),
                         const SizedBox(height: 12),
+
+                        MediaDisplayWidget(question: question),
 
                         // Question text
                         Text(
@@ -338,6 +342,7 @@ class _AnswerReviewScreenState extends State<AnswerReviewScreen> {
                   ),
                 );
               },
+            ),
             ),
           ),
         ],

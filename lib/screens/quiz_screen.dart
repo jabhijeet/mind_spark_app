@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/difficulty.dart';
 import '../providers/quiz_provider.dart';
 import '../providers/voice_provider.dart';
+import '../widgets/media_display_widget.dart';
 
 class QuizScreen extends StatelessWidget {
   const QuizScreen({super.key});
@@ -338,13 +339,19 @@ class QuizScreen extends StatelessWidget {
                         color: Theme.of(context).cardTheme.color ?? colorScheme.surfaceContainerHighest,
                         child: Padding(
                           padding: const EdgeInsets.all(20.0),
-                          child: Text(
-                            question.text,
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              height: 1.4,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              MediaDisplayWidget(question: question),
+                              Text(
+                                question.text,
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
