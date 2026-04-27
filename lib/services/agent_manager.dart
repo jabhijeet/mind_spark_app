@@ -5,6 +5,7 @@ import '../models/llm_config.dart';
 import '../models/question.dart';
 import '../models/user_info.dart';
 import 'agent_interfaces.dart' as interfaces;
+import 'encryption_service.dart';
 import 'evaluation_service.dart';
 import 'evaluator_agent.dart';
 import 'llm_service.dart';
@@ -35,7 +36,12 @@ class AgentManager {
     // Create LLM service for evaluator if config is provided
     LLMService? llmServiceForEvaluator;
     if (llmConfig != null && llmConfig.apiKey.isNotEmpty) {
-      llmServiceForEvaluator = LLMService(config: llmConfig);
+      llmServiceForEvaluator = LLMService(
+        config: llmConfig,
+        encryptionService: EncryptionService.isInitialized
+            ? EncryptionService.instance
+            : null,
+      );
     }
     
     _evaluator = EvaluatorAgentImpl(llmService: llmServiceForEvaluator);
@@ -88,7 +94,12 @@ class AgentManager {
     
     try {
       // Create LLM service instance
-      final llmService = LLMService(config: _llmConfig!);
+      final llmService = LLMService(
+        config: _llmConfig!,
+        encryptionService: EncryptionService.isInitialized
+            ? EncryptionService.instance
+            : null,
+      );
       
       // Prepare user parameters from user info
       final userParams = _userInfo?.toMap() ?? {};

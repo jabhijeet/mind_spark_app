@@ -1,6 +1,6 @@
 {
-    "name": "mind_spark_app",
-    "short_name": "mind_spark_app",
+    "name": "Mind Spark",
+    "short_name": "Mind Spark",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#4A90E2",

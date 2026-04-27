@@ -3,6 +3,7 @@ import 'package:mind_spark_app/models/difficulty.dart';
 import 'package:mind_spark_app/models/question.dart';
 import 'package:mind_spark_app/models/llm_config.dart';
 import 'package:mind_spark_app/models/category.dart';
+import 'package:mind_spark_app/services/encryption_service.dart';
 import 'package:mind_spark_app/services/llm_service.dart';
 import 'package:mind_spark_app/services/prompt_service.dart';
 import 'package:mind_spark_app/core/exceptions.dart';
@@ -17,13 +18,23 @@ class QuestionService {
   QuestionService({LLMConfig? llmConfig}) {
     if (llmConfig != null) {
       _llmConfig = llmConfig;
-      _llmService = LLMService(config: llmConfig);
+      _llmService = LLMService(
+        config: llmConfig,
+        encryptionService: EncryptionService.isInitialized
+            ? EncryptionService.instance
+            : null,
+      );
     }
   }
 
   void updateLLMConfig(LLMConfig config) {
     _llmConfig = config;
-    _llmService = LLMService(config: config);
+    _llmService = LLMService(
+      config: config,
+      encryptionService: EncryptionService.isInitialized
+          ? EncryptionService.instance
+          : null,
+    );
   }
 
   /// Fetches [count] questions for the given [difficulty] and [categories].

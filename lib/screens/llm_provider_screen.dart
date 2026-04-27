@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/llm_config.dart';
+import '../services/encryption_service.dart';
 import '../services/llm_config_service.dart';
 import '../services/llm_service.dart';
 
@@ -66,7 +67,12 @@ class _LLMProviderScreenState extends State<LLMProviderScreen> {
       _testResult = '';
     });
     try {
-      final service = LLMService(config: _config);
+      final service = LLMService(
+        config: _config,
+        encryptionService: EncryptionService.isInitialized
+            ? EncryptionService.instance
+            : null,
+      );
       final success = await service.testConnection();
       setState(() {
         _testResult = success ? 'Connection successful!' : 'Connection failed';

@@ -24,6 +24,7 @@ import 'screens/achievements_screen.dart';
 import 'screens/answer_review_screen.dart';
 import 'screens/quiz_history_screen.dart';
 import 'services/feedback_service.dart';
+import 'services/encryption_service.dart';
 import 'widgets/connectivity_banner.dart';
 
 void main() async {
@@ -45,6 +46,9 @@ void main() async {
   // Initialize feedback service
   final feedbackService = FeedbackService();
   await feedbackService.initialize();
+
+  // Initialize always-on encryption for LLM payloads
+  await EncryptionService.initializeInstance();
 
   runApp(
     MultiProvider(
@@ -73,7 +77,7 @@ class MyApp extends StatelessWidget {
 
     return ConnectivityBanner(
       child: MaterialApp(
-        title: 'Mind Spark IQ Test',
+        title: 'Mind Spark',
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeProvider.themeMode,

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:mind_spark_app/core/exceptions.dart';
 import 'package:mind_spark_app/models/category.dart';
@@ -8,6 +9,7 @@ import 'package:mind_spark_app/models/llm_config.dart';
 import 'package:mind_spark_app/models/prompt_template.dart';
 import 'package:mind_spark_app/models/question.dart';
 import 'package:mind_spark_app/models/difficulty.dart';
+import 'package:mind_spark_app/services/encryption_service.dart';
 
 /// LLM client. Single upfront call to generate the full quiz.
 /// Streaming is used when the provider supports it so the UI can
@@ -20,14 +22,20 @@ class LLMService {
   final LLMConfig config;
   final http.Client _client;
   final Random _rng;
+  final EncryptionService? _encryptionService;
 
   /// Current in-flight seed, surfaced into both the prompt and the LLM body
   /// so each call produces a fresh set of items.
   int _currentSeed = 0;
 
-  LLMService({required this.config, http.Client? client, Random? rng})
-      : _client = client ?? http.Client(),
-        _rng = rng ?? Random.secure();
+  LLMService({
+    required this.config,
+    http.Client? client,
+    Random? rng,
+    EncryptionService? encryptionService,
+  })  : _client = client ?? http.Client(),
+        _rng = rng ?? Random.secure(),
+        _encryptionService = encryptionService;
 
   /// Generates [count] questions in a single request. When the selected
   /// provider supports token streaming, [onProgress] is invoked with
@@ -185,27 +193,33 @@ Return only the JSON object.
     final uri = _chatEndpoint();
     final requestBody = jsonEncode(_buildRequestBody(messages, streaming: false));
 
+    // Log only the encrypted form so plaintext never leaks to crash reports.
+    _debugLogEncrypted('LLM request', requestBody);
+
     try {
       final response = await _client
           .post(uri, headers: _authHeaders(), body: requestBody)
           .timeout(_requestTimeout);
-      _requireOk(response, uri, requestBody);
+      _requireOk(response, uri, _safeBody(requestBody));
       _requireBounded(response.bodyBytes.length);
       final jsonResponse = jsonDecode(response.body);
-      return _extractContent(jsonResponse);
+      final content = _extractContent(jsonResponse);
+
+      _debugLogEncrypted('LLM response', content);
+      return content;
     } on TimeoutException {
       throw LLMRequestException(
         message: 'Request timed out after ${_requestTimeout.inSeconds}s',
         provider: config.provider.name,
         url: uri.toString(),
-        requestBody: requestBody,
+        requestBody: _safeBody(requestBody),
       );
     } on http.ClientException catch (e) {
       throw LLMRequestException(
         message: 'Network error: ${e.message}',
         provider: config.provider.name,
         url: uri.toString(),
-        requestBody: requestBody,
+        requestBody: _safeBody(requestBody),
       );
     } on FormatException catch (e) {
       throw LLMParseException(
@@ -731,6 +745,30 @@ Return only the JSON object.
         message: 'Unexpected error: $e',
         provider: config.provider.name,
       );
+    }
+  }
+
+  // ---- Encryption helpers ----
+
+  /// Returns the encrypted form of [body] if encryption is available,
+  /// otherwise returns a redacted placeholder. This ensures plaintext
+  /// payloads never appear in exception messages or crash logs.
+  String _safeBody(String body) {
+    final enc = _encryptionService;
+    if (enc != null && enc.isReady) {
+      return enc.encryptPayload(body);
+    }
+    return '[redacted – ${body.length} chars]';
+  }
+
+  /// Logs [label] with an encrypted (or redacted) version of [payload]
+  /// so that debug output never contains plaintext prompts / responses.
+  void _debugLogEncrypted(String label, String payload) {
+    final enc = _encryptionService;
+    if (enc != null && enc.isReady) {
+      debugPrint('$label (encrypted): ${enc.encryptPayload(payload).substring(0, 40)}…');
+    } else {
+      debugPrint('$label: [redacted – ${payload.length} chars]');
     }
   }
 
